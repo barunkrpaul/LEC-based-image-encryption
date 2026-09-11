@@ -1,0 +1,7 @@
+Key avalanche over 32 single-bit flips of the 256-bit key (Lena 512 RGB):
+  cipher NPCR: mean=99.6085%  min=99.5925%  max=99.6264%  std=0.0080
+  cipher UACI: mean=33.4524%  min=33.3729%  max=33.5036%
+Plaintext avalanche over 16 single-bit pixel flips:
+  cipher NPCR: mean=99.6042%  min=99.5948%  max=99.6198%
+  cipher UACI: mean=33.4459%  min=33.3906%  max=33.5002%
+(48 full encryptions in 8s)

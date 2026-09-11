@@ -1,0 +1,56 @@
+========================================================================
+LEC-CSLM v2 — PHASE 3-4 CIPHER AND FULL SECURITY SUITE
+========================================================================
+
+### Camera-512 (gray)  shape=(512, 512)
+    Recovery: identical=True  MSE=0.0000  PSNR=inf  SSIM=1.0000
+    Global entropy = 7.999269   Local entropy = 7.900452 [PASS calibrated null interval]
+    Chi-square = 265.16 [PASS < 293.25]
+    Corr plain  H/V/D = 0.9801 / 0.9857 / 0.9724   inter-ch = 0.0000
+    Corr cipher H/V/D = 0.0307 / 0.0004 / 0.0216   inter-ch = 0.0000
+    NPCR = 99.5907 %   UACI = 33.3840 %  (one-pixel change, full cipher)
+    Key-flip cipher difference: NPCR = 99.6132 %  UACI = 33.4261 %
+    Wrong-key decryption: fails=True, noise entropy = 7.9993
+    Time: enc 0.24 s, dec 0.24 s  (8.92 Mbit/s enc)
+
+### Astronaut-512 (RGB)  shape=(512, 512, 3)
+    Recovery: identical=True  MSE=0.0000  PSNR=inf  SSIM=1.0000
+    Global entropy = 7.999797   Local entropy = 7.903837 [PASS calibrated null interval]
+    Chi-square = 221.32 [PASS < 293.25]
+    Corr plain  H/V/D = 0.9837 / 0.9856 / 0.9753   inter-ch = 0.8415
+    Corr cipher H/V/D = -0.0278 / -0.0195 / -0.0175   inter-ch = 0.0037
+    NPCR = 99.6063 %   UACI = 33.4739 %  (one-pixel change, full cipher)
+    Key-flip cipher difference: NPCR = 99.6187 %  UACI = 33.4617 %
+    Wrong-key decryption: fails=True, noise entropy = 7.9998
+    Time: enc 0.70 s, dec 0.77 s  (9.04 Mbit/s enc)
+
+### Coffee-512 (RGB)  shape=(512, 512, 3)
+    Recovery: identical=True  MSE=0.0000  PSNR=inf  SSIM=1.0000
+    Global entropy = 7.999751   Local entropy = 7.900594 [PASS calibrated null interval]
+    Chi-square = 272.09 [PASS < 293.25]
+    Corr plain  H/V/D = 0.9819 / 0.9900 / 0.9729   inter-ch = 0.8286
+    Corr cipher H/V/D = 0.0330 / 0.0164 / -0.0081   inter-ch = 0.0098
+    NPCR = 99.6137 %   UACI = 33.5060 %  (one-pixel change, full cipher)
+    Key-flip cipher difference: NPCR = 99.6110 %  UACI = 33.4821 %
+    Wrong-key decryption: fails=True, noise entropy = 7.9998
+    Time: enc 0.70 s, dec 0.76 s  (8.93 Mbit/s enc)
+
+### Special plaintexts (all-black / all-white, 512x512)
+    all-black  entropy=7.999327  chi2=244.1[PASS]  NPCR=99.627%  UACI=33.408%  recovered=True
+    all-white  entropy=7.999267  chi2=266.8[PASS]  NPCR=99.608%  UACI=33.440%  recovered=True
+
+### Robustness (cipher-domain attacks)
+    1% salt-and-pepper on cipher -> recovered PSNR = 23.03 dB (content visible)
+    64x64 crop of cipher        -> recovered PSNR = 25.65 dB (content visible)
+    Encryption-side avalanche (NPCR ~ 99.6 %) coexists with local decryption-side
+    error propagation: each corrupted cipher byte affects <= ~3 recovered samples,
+    scattered by the inverse permutation -- a favourable and citable property.
+
+========================================================================
+PHASE 3-4 VERIFICATION SUMMARY
+  All images recovered exactly            : True
+  Local entropy in Wu interval (all)      : True
+  Chi-square uniform histograms (all)     : True
+  NPCR range: 99.5907 - 99.6137 %   UACI range: 33.3840 - 33.5060 %
+  OVERALL: PASS
+========================================================================

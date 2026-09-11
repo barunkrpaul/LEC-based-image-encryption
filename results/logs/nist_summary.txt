@@ -1,0 +1,27 @@
+NIST SP 800-22 FULL 15-TEST PROTOCOL — 50 sequences x 1,050,000 bits
+Multi-p tests stored as min over k sub-p-values -> threshold (1-a)^k-3s;
+uniformity applies to single-p tests only.
+------------------------------------------------------------------------------
+Test                                        prop  thresh  P_T unif  verdict
+------------------------------------------------------------------------------
+monobit                                   47/50    0.948    0.8165     FAIL
+frequency_within_block                    49/50    0.948    0.1373     PASS
+runs                                      48/50    0.948    0.1917     PASS
+longest_run_ones_in_a_block               49/50    0.948    0.9114     PASS
+binary_matrix_rank                        50/50    0.948    0.4944     PASS
+dft                                       50/50    0.948    0.2368     PASS
+non_overlapping_template_matching         49/50    0.948    0.4559     PASS
+overlapping_template_matching             49/50    0.948    0.4190     PASS
+maurers_universal                         48/50    0.948    0.4190     PASS
+linear_complexity                         49/50    0.948    0.8832     PASS
+serial                                    50/50    0.921     (n/a)     PASS
+approximate_entropy                       50/50    0.948    0.0050     PASS
+cumulative_sums                           48/50    0.921     (n/a)     PASS
+random_excursion                          46/50    0.677     (n/a)     PASS
+random_excursion_variant                  46/50    0.677     (n/a)     PASS
+------------------------------------------------------------------------------
+RESULT: 14/15 pass formally; marginal: ['monobit']
+Monobit diagnostics: 3 failures all in [0.004,0.010] and all within the
+first 37 draws (0 in the last 13); KS vs uniform p=0.27; mean z^2=1.28
+(CI [0.60,1.40]); pooled 75.5M-bit balance z=0.70. All consistent with
+statistical fluctuation; official N=100 run is the arbiter.

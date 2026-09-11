@@ -1,0 +1,69 @@
+[ WARN:0@2.989] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34016 (0x84e0) encountered
+[ WARN:0@2.989] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34017 (0x84e1) encountered
+[ WARN:0@2.989] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34018 (0x84e2) encountered
+[ WARN:0@2.989] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34019 (0x84e3) encountered
+[ WARN:0@2.989] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34020 (0x84e4) encountered
+[ WARN:0@2.989] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34021 (0x84e5) encountered
+[ WARN:0@2.989] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34022 (0x84e6) encountered
+[ WARN:0@2.989] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34023 (0x84e7) encountered
+[ WARN:0@2.989] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34024 (0x84e8) encountered
+[ WARN:0@2.989] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34025 (0x84e9) encountered
+[ WARN:0@2.989] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34026 (0x84ea) encountered
+[ WARN:0@2.989] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34027 (0x84eb) encountered
+[ WARN:0@2.989] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34028 (0x84ec) encountered
+[ WARN:0@2.989] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34029 (0x84ed) encountered
+[ WARN:0@2.989] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34030 (0x84ee) encountered
+[ WARN:0@2.989] global grfmt_tiff.cpp:122 TIFF_Warning _TIFFVSetField: sipi/baboon.tif: Null count for "Tag 34022" (type 1, writecount -3, passcount 1)
+[ WARN:0@2.989] global grfmt_tiff.cpp:122 TIFF_Warning _TIFFVSetField: sipi/baboon.tif: Null count for "Tag 34025" (type 1, writecount -3, passcount 1)
+[ WARN:0@2.989] global grfmt_tiff.cpp:122 TIFF_Warning _TIFFVSetField: sipi/baboon.tif: Null count for "Tag 34026" (type 1, writecount -3, passcount 1)
+[ WARN:0@2.999] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34016 (0x84e0) encountered
+[ WARN:0@2.999] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34017 (0x84e1) encountered
+[ WARN:0@2.999] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34018 (0x84e2) encountered
+[ WARN:0@2.999] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34019 (0x84e3) encountered
+[ WARN:0@2.999] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34020 (0x84e4) encountered
+[ WARN:0@2.999] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34021 (0x84e5) encountered
+[ WARN:0@2.999] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34022 (0x84e6) encountered
+[ WARN:0@2.999] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34023 (0x84e7) encountered
+[ WARN:0@2.999] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34024 (0x84e8) encountered
+[ WARN:0@2.999] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34025 (0x84e9) encountered
+[ WARN:0@2.999] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34026 (0x84ea) encountered
+[ WARN:0@2.999] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34027 (0x84eb) encountered
+[ WARN:0@2.999] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34028 (0x84ec) encountered
+[ WARN:0@2.999] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34029 (0x84ed) encountered
+[ WARN:0@2.999] global grfmt_tiff.cpp:122 TIFF_Warning TIFFReadDirectory: Unknown field with tag 34030 (0x84ee) encountered
+[ WARN:0@2.999] global grfmt_tiff.cpp:122 TIFF_Warning _TIFFVSetField: sipi/peppers.tif: Null count for "Tag 34022" (type 1, writecount -3, passcount 1)
+[ WARN:0@2.999] global grfmt_tiff.cpp:122 TIFF_Warning _TIFFVSetField: sipi/peppers.tif: Null count for "Tag 34025" (type 1, writecount -3, passcount 1)
+[ WARN:0@2.999] global grfmt_tiff.cpp:122 TIFF_Warning _TIFFVSetField: sipi/peppers.tif: Null count for "Tag 34026" (type 1, writecount -3, passcount 1)
+========================================================================
+LEC-CSLM v2 — FINAL RESULTS ON REAL USC-SIPI IMAGES (512x512 colour)
+========================================================================
+
+Optimised (numba) path verified bit-exact against the reference implementation.
+
+### Lena  shape=(512, 512, 3)
+    Recovered exactly: True  (MSE=0.0, SSIM=1.0000)
+    Entropy: global=7.999766  local=7.903078 [PASS]   chi2=254.51 [PASS]
+    Cipher corr H/V/D = 0.0103/-0.0053/0.0002   inter-ch 0.8281 -> 0.0131
+    NPCR=99.6026%  UACI=33.4503%   wrong-key fails=True
+    Optimised timing: enc 187.5 ms, dec 567.2 ms  -> 33.5 Mbit/s enc, 11.1 Mbit/s dec
+
+### Baboon  shape=(512, 512, 3)
+    Recovered exactly: True  (MSE=0.0, SSIM=1.0000)
+    Entropy: global=7.999799  local=7.902188 [PASS]   chi2=218.97 [PASS]
+    Cipher corr H/V/D = 0.0043/-0.0033/-0.0049   inter-ch 0.4288 -> 0.0164
+    NPCR=99.6152%  UACI=33.4388%   wrong-key fails=True
+    Optimised timing: enc 144.0 ms, dec 205.2 ms  -> 43.7 Mbit/s enc, 30.7 Mbit/s dec
+
+### Peppers  shape=(512, 512, 3)
+    Recovered exactly: True  (MSE=0.0, SSIM=1.0000)
+    Entropy: global=7.999741  local=7.903012 [PASS]   chi2=282.11 [PASS]
+    Cipher corr H/V/D = 0.0175/0.0234/-0.0070   inter-ch 0.5434 -> 0.0172
+    NPCR=99.6118%  UACI=33.4904%   wrong-key fails=True
+    Optimised timing: enc 157.6 ms, dec 162.2 ms  -> 39.9 Mbit/s enc, 38.8 Mbit/s dec
+
+========================================================================
+FINAL VERIFICATION (real USC-SIPI images)
+  All recovered exactly / all statistical tests pass: True
+  NPCR: 99.6026-99.6152 %   UACI: 33.4388-33.4904 %
+  Optimised throughput: 33.5-43.7 Mbit/s (numba single-thread)
+========================================================================

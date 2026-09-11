@@ -1,0 +1,69 @@
+========================================================================
+LEC-CSLM  —  PHASE 0-2 IMPLEMENTATION AND VALIDATION
+========================================================================
+
+[Phase 0] Plaintext-dependent key schedule
+    H (hex, first 16 B): ab628ff6f39799fd9626403183950596
+    K1 point seed      : 12349591419014846973
+    K2 state perturb   : (0.586521160210, 0.564525564066)
+    K4 diffusion IVs   : (232, 241)
+    One plaintext bit flipped -> 129/256 subkey bits change (ideal ~128)
+    One key hex digit changed -> 128/256 subkey bits change
+
+[Phase 1] Voronoi geometry: 4 largest empty circles
+    C1: centre=( 512.000,  166.390)  R= 125.738
+    C2: centre=( 154.783,  512.000)  R= 116.420
+    C3: centre=( 311.392,  282.088)  R=  99.074
+    C4: centre=( 132.320,  403.929)  R=  97.054
+
+[Phase 2] LEC-CSLM parameters
+    x0     = 0.796151856720
+    y0     = 0.945859491777
+    mu     = 1.113259904669   (working range [0.5, 1.5])
+    gamma  = 0.793890919886   (working range [0.5, 1.9])
+    beta_x = 0.423799981546
+    beta_y = 0.692206786384
+    Analytic Lyapunov bound over the whole box: LE1, LE2 >= 2.2696 > 0 (provable hyperchaos)
+
+[V1] Bifurcation + Lyapunov spectrum (mu in [0, 2]) ...
+    Working range: min LE2 = 3.0112, max LE1 = 3.0712
+    Analytic bound 2.2696 respected: True
+    Robust hyperchaos in working range: True
+
+[V2] 0-1 chaos test (Gottwald-Melbourne)
+    K = 0.9987   (K ~ 1 indicates chaos)
+
+[V3] Sample entropy versus classical logistic map
+    LEC-CSLM  SampEn(2, 0.2s) = 2.1492
+    Logistic  SampEn(2, 0.2s) = 0.5796
+
+[V4] Keystream statistics (1,000,000 bytes)
+    Generation time : 0.77 s (10.4 Mbit/s)
+    Byte entropy    : 7.999811 / 8
+    Chi-square      : 261.91  (critical 293.25 @ alpha=0.05) -> PASS
+
+[V5] NIST SP 800-22 subset (8,000,000 bits, pass if p >= 0.01)
+    Monobit frequency            p = 0.952636   PASS
+    Block frequency (M=128)      p = 0.112087   PASS
+    Runs                         p = 0.442117   PASS
+    Longest run of ones          p = 0.178056   PASS
+    Cumulative sums (fwd)        p = 0.988277   PASS
+    Serial (m=2)                 p = 0.742524   PASS
+    Approximate entropy (m=2)    p = 0.619712   PASS
+
+[V6] Parameter sensitivity through the full pipeline
+    key change   -> params: [0.257927 0.857548 0.882933 1.323691 0.239855 0.467677]
+    pixel change -> params: [0.359552 0.033655 1.302599 1.4397   0.163938 0.679458]
+    baseline     -> params: [0.796152 0.945859 1.11326  0.793891 0.4238   0.692207]
+    Keystream difference (key change)  : 99.583 %
+    Keystream difference (pixel change): 99.590 %
+
+========================================================================
+PHASE 0-2 VERIFICATION SUMMARY
+  Provable hyperchaos (LE2 > 0 everywhere): PASS
+  0-1 test K ~ 1                    : PASS (K=0.9987)
+  Keystream entropy ~ 8 bits        : PASS (7.999811)
+  Chi-square uniformity             : PASS
+  NIST subset all pass              : PASS
+  Total experiment time             : 22.3 s
+========================================================================

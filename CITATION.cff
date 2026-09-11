@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper below."
+title: "LEC-CSLM: Provably Hyperchaotic Image Encryption with Voronoi Largest-Empty-Circle Parameter Generation"
+authors:
+  - family-names: "Paul"
+    given-names: "Barun Kr"
+    affiliation: "NITTTR Kolkata; Srikrishna College, Bagula"
+  - family-names: "Das"
+    given-names: "Ujjal Kumar"
+    affiliation: "IIEST Shibpur; Srikrishna College, Bagula"
+  - family-names: "Giri"
+    given-names: "Kinsuk"
+    affiliation: "NITTTR Kolkata"
+version: "1.0.0"
+date-released: "2026-07-30"
+license: MIT
+preferred-citation:
+  type: article
+  title: "A Provably Hyperchaotic Image Encryption Scheme with Voronoi Largest-Empty-Circle Parameter Generation and Plaintext-Dependent Key Scheduling"
+  authors:
+    - family-names: "Paul"
+      given-names: "Barun Kr"
+    - family-names: "Das"
+      given-names: "Ujjal Kumar"
+    - family-names: "Giri"
+      given-names: "Kinsuk"
+  year: 2026
+  notes: "Manuscript under preparation. Update with journal, volume, pages, and DOI on acceptance."

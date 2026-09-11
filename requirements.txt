@@ -1,0 +1,11 @@
+numpy>=1.26
+scipy>=1.11
+opencv-python>=4.8
+scikit-image>=0.22
+matplotlib>=3.8
+pillow>=10.0
+
+# Optional: only needed for the JIT-optimised throughput runs
+# (lec_cslm_final_results.py). The reference implementation runs
+# without it.
+numba>=0.59
