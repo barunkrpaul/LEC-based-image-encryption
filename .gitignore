@@ -1,0 +1,29 @@
+# Test images are not redistributed (see README)
+data/*.tif
+data/*.png
+data/*.jpg
+
+# External SP 800-22 reference suite (cloned separately)
+external/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# LaTeX build artefacts
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# OS
+.DS_Store
+Thumbs.db
