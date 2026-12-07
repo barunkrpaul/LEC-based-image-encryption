@@ -16,7 +16,7 @@ date-released: "2026-07-30"
 license: MIT
 preferred-citation:
   type: article
-  title: "A Provably Hyperchaotic Image Encryption Scheme with Voronoi Largest-Empty-Circle Parameter Generation and Plaintext-Dependent Key Scheduling"
+  title: "A Provably Hyperchaotic Image Encryption Scheme with Largest Voronoi Circle Parameter Generation and Plaintext-Dependent Key Scheduling"
   authors:
     - family-names: "Paul"
       given-names: "Barun Kr"
@@ -25,4 +25,4 @@ preferred-citation:
     - family-names: "Giri"
       given-names: "Kinsuk"
   year: 2026
-  notes: "Manuscript under preparation. Update with journal, volume, pages, and DOI on acceptance."
+  notes: "Manuscript submitted for publication. Update with journal, volume, pages, and DOI on acceptance."

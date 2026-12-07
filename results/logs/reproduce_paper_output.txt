@@ -1,0 +1,28 @@
+Section 2 and 3 (cameraman plaintext, as in lec_cslm_phase02)
+  one plaintext bit -> 129/256 subkey bits change
+  circles: [[0.0, 215.435, 164.362], [320.829, 512.0, 132.011], [261.81, 239.679, 117.277], [512.0, 512.0, 110.71]]
+  params x0,y0,mu,gamma,bx,by: [0.77336, 0.126753, 1.011503, 1.850517, 0.743012, 0.371211]
+  LE sweep (400 mu): min LE2 = 3.012, max LE1 = 3.069, bound 2.2696
+  scan 29 phase pairs x 3 gamma x 30 mu (2610): worst LE2 = 3.004  (126 s)
+  0-1 test K = 0.9989; SampEn 2.141 vs logistic 0.580
+  keystream 1e6 bytes: entropy 7.999778, chi2 308.0
+  keystream chi2 p = 0.0128; over 60 further keys: 0.033 below 0.05, KS uniformity p = 0.870
+
+Section 4 (USC-SIPI images, fast path)
+  lena     exact=True H=7.999774 local=7.902568(pass; Wu .05 True, .01 True) chi2=246.25
+           corr H/V/D=-0.0066/-0.0148/-0.0077 inter 0.8281->0.0093 NPCR=99.6145 UACI=33.4597 wrongkeyH=7.9997
+  baboon   exact=True H=7.999817 local=7.901030(pass; Wu .05 False, .01 False) chi2=199.78
+           corr H/V/D=-0.0311/-0.0030/0.0293 inter 0.4288->0.0166 NPCR=99.6128 UACI=33.5043 wrongkeyH=7.9997
+  peppers  exact=True H=7.999778 local=7.901671(pass; Wu .05 False, .01 False) chi2=242.49
+           corr H/V/D=0.0091/-0.0058/-0.0140 inter 0.5434->0.0178 NPCR=99.6115 UACI=33.4652 wrongkeyH=7.9998
+
+Avalanche (Lena)
+  32 key-bit flips: {'npcr_mean': 99.6113, 'npcr_min': 99.5975, 'npcr_std': 0.007, 'uaci_mean': 33.4676, 'uaci_min': 33.4249}
+  16 pixel-bit flips: {'npcr_mean': 99.6073, 'npcr_min': 99.5927, 'uaci_mean': 33.4695, 'uaci_min': 33.4013}
+
+Degenerate plaintexts and robustness
+  all-black: entropy=7.9993, chi2=251.8105, npcr=99.6223, exact=True
+  all-white: entropy=7.9994, chi2=227.9141, npcr=99.6025, exact=True
+  1% noise on cipher -> PSNR 23.10 dB; 64x64 zeroed -> 25.66 dB
+
+Done in 160 s -> results/paper_values.json

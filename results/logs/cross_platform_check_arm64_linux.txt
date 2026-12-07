@@ -1,0 +1,41 @@
+Machine: Linux-6.8.0-149-generic-aarch64-with-glibc2.35 | aarch64
+Versions: Python 3.10.12 | NumPy 2.2.6 | SciPy 1.15.3 | Numba 0.68.1 | OpenCV 5.1.0
+Code folder: /sessions/rcw-01dbdsp62twt9y165mfjpqro/lecv3run/src
+
+--- Code and image ---
+  [     same] lec_cslm_phase02.py is the version 3 code  
+  [     same] lec_cslm_phase34.py is the version 3 code  
+  [     same] lec_cslm_final_results.py is the version 3 code  
+  [     same] Lena pixels as read by OpenCV  
+
+--- Lena (paper test key) ---
+  [     same] key schedule (SHA-256)  
+  [     same] 30 feature points (SHA-256 lattice)  
+  [     same] 4 largest empty circles (exact arithmetic)  
+  [     same] map parameters  
+  [     same] LEC-CSLM iteration, all 786,432 values  
+
+--- NIST sequence 42 ---
+  [     same] key schedule (SHA-256)  
+  [     same] 30 feature points (SHA-256 lattice)  
+  [     same] 4 largest empty circles (exact arithmetic)  
+  [     same] map parameters  
+  [     same] LEC-CSLM iteration, all 786,432 values  
+
+--- Portable sine on 1,000,000 test arguments ---
+  [     same] test arguments  
+  [     same] psin (Python)  
+  [     same] psin inside Numba  
+
+--- End to end ---
+  [     same] reference and Numba paths agree on this computer  
+  [     same] Lena ciphertext equals the paper's  
+  [     same] decryption recovers Lena exactly  
+
+========================================================================
+ALL SAME: this computer produces exactly the paper's key material and ciphertexts.
+========================================================================
+
+real	0m4.107s
+user	0m3.927s
+sys	0m0.159s

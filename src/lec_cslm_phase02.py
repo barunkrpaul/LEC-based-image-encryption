@@ -16,10 +16,16 @@ Phase 0 : Key schedule
 Phase 1 : Geometry
     n key-dependent points -> Voronoi diagram -> the k largest empty
     circles (greedy, minimum-separation) -> 3k geometric parameters.
+    Version 3: the points lie on a 1/16-pixel lattice drawn from SHA-256,
+    and the circles are computed in exact rational arithmetic, so the
+    geometry is identical on every platform.
 
 Phase 2 : LEC-CSLM chaotic system (uniformly expanding torus form)
     x_{n+1} = ( L x_n + g x_n(1-x_n) + mu sin(2 pi y_n) + beta_x ) mod 1
     y_{n+1} = ( L y_n + g y_n(1-y_n) + mu sin(2 pi x_n) + beta_y ) mod 1
+
+    Version 3: sin(2 pi u) is the portable polynomial psin(), not the C
+    library sine, so the iteration is identical on every platform.
 
     with gain L = 21, logistic weight g in [0.5, 1.9] and coupling
     mu in [0.5, 1.5] derived from the LEC geometry and subkeys.
@@ -47,15 +53,17 @@ Python 3.12.  Dependencies: numpy, scipy, matplotlib, scikit-image.
 from __future__ import annotations
 
 import hashlib
+import math
 import time
 from dataclasses import dataclass, field
+from fractions import Fraction
 
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from scipy.spatial import Voronoi, cKDTree
+from scipy.spatial import Delaunay, Voronoi
 from scipy.special import erfc, gammaincc
 from skimage import data, img_as_ubyte
 
@@ -122,92 +130,162 @@ def derive_key_schedule(external_key: str,
 # ======================================================================
 
 
+GRID = 16   # feature points lie on a 1/16-pixel lattice (exact arithmetic)
+
+
 def generate_points(seed: int, n_points: int, width: int,
                     height: int) -> np.ndarray:
-    """Deterministic feature points from subkey K1."""
-    rng = np.random.default_rng(seed)
-    return np.column_stack([rng.uniform(0.0, width, n_points),
-                            rng.uniform(0.0, height, n_points)])
+    """Deterministic feature points from subkey K1.
+
+    The points lie on a lattice of 1/GRID pixel and are drawn from
+    SHA-256 in counter mode with rejection sampling, so they depend only
+    on K1 and not on any library's random-number algorithm.  Duplicate
+    points are skipped.  Returned in pixel units (exact floats)."""
+    wg, hg = width * GRID, height * GRID
+    pts: list[tuple[int, int]] = []
+    seen: set[tuple[int, int]] = set()
+    counter = 0
+    words: list[int] = []
+
+    def draw(bound: int) -> int:
+        nonlocal counter
+        limit = (1 << 32) - ((1 << 32) % bound)
+        while True:
+            if not words:
+                block = hashlib.sha256(seed.to_bytes(8, "big") +
+                                       counter.to_bytes(8, "big")).digest()
+                counter += 1
+                words.extend(int.from_bytes(block[i:i + 4], "big")
+                             for i in range(0, 32, 4))
+            v = words.pop(0)
+            if v < limit:
+                return v % bound
+
+    while len(pts) < n_points:
+        p = (draw(wg), draw(hg))
+        if p not in seen:
+            seen.add(p)
+            pts.append(p)
+    return np.array(pts, dtype=np.float64) / GRID
 
 
-def _segment_rect_intersections(a: np.ndarray, b: np.ndarray, width: int,
-                                height: int) -> list[np.ndarray]:
-    """Intersections of segment a->b with the rectangle boundary."""
-    out: list[np.ndarray] = []
-    d = b - a
-    for axis, value in ((0, 0.0), (0, float(width)), (1, 0.0),
-                        (1, float(height))):
-        if abs(d[axis]) < 1e-12:
-            continue
-        t = (value - a[axis]) / d[axis]
-        if 0.0 <= t <= 1.0:
-            p = a + t * d
-            other = 1 - axis
-            limit = float(height) if other == 1 else float(width)
-            if -1e-9 <= p[other] <= limit + 1e-9:
-                out.append(np.clip(p, [0.0, 0.0],
-                                   [float(width), float(height)]))
-    return out
+def _exact_candidates(points: np.ndarray, width: int, height: int
+                      ) -> list[tuple[Fraction, Fraction, Fraction]]:
+    """All largest-empty-circle candidates in exact rational arithmetic
+    (lattice units): Voronoi vertices inside the rectangle, Voronoi-edge
+    intersections with the rectangle boundary, and the four corners.
+    Each candidate is (cx, cy, R^2).  The Delaunay triangulation from
+    SciPy is used only to enumerate triangles and edges; every
+    circumcircle is re-derived and verified with integer arithmetic, and
+    a brute-force enumeration takes over if the verification fails, so
+    the result does not depend on floating-point behaviour."""
+    pi = [(int(round(x * GRID)), int(round(y * GRID))) for x, y in points]
+    wg, hg = width * GRID, height * GRID
+    n = len(pi)
 
+    def circumcircle(a, b, c):
+        """Centre (ux/d, uy/d) as integers with d > 0, or None."""
+        (ax, ay), (bx, by), (cx_, cy_) = a, b, c
+        d = 2 * (ax * (by - cy_) + bx * (cy_ - ay) + cx_ * (ay - by))
+        if d == 0:
+            return None
+        a2, b2, c2 = ax * ax + ay * ay, bx * bx + by * by, cx_ * cx_ + cy_ * cy_
+        ux = a2 * (by - cy_) + b2 * (cy_ - ay) + c2 * (ay - by)
+        uy = a2 * (cx_ - bx) + b2 * (ax - cx_) + c2 * (bx - ax)
+        if d < 0:
+            ux, uy, d = -ux, -uy, -d
+        return ux, uy, d, (ux - ax * d) ** 2 + (uy - ay * d) ** 2
 
-def compute_empty_circle_candidates(points: np.ndarray, width: int,
-                                    height: int
-                                    ) -> tuple[np.ndarray, np.ndarray,
-                                               Voronoi]:
-    """All LEC candidate centres (Voronoi vertices in the rectangle,
-    edge/boundary intersections, corners) with their empty radii."""
-    vor = Voronoi(points)
-    tree = cKDTree(points)
-    cands: list[np.ndarray] = [
-        v for v in vor.vertices
-        if 0.0 <= v[0] <= width and 0.0 <= v[1] <= height
-    ]
-    cands.extend(np.array([[0.0, 0.0], [width, 0.0], [0.0, height],
-                           [width, height]]))
-    com = points.mean(axis=0)
-    for (p1, p2), (v1, v2) in zip(vor.ridge_points, vor.ridge_vertices):
-        if v1 >= 0 and v2 >= 0:
-            cands.extend(_segment_rect_intersections(
-                vor.vertices[v1], vor.vertices[v2], width, height))
-        else:
-            fin = v2 if v1 < 0 else v1
-            a = vor.vertices[fin]
-            mid = 0.5 * (points[p1] + points[p2])
-            t = points[p2] - points[p1]
-            normal = np.array([-t[1], t[0]])
-            if np.dot(mid - com, normal) < 0:
-                normal = -normal
-            far = a + normal / (np.linalg.norm(normal) + 1e-12) * \
-                (width + height) * 4.0
-            cands.extend(_segment_rect_intersections(a, far, width,
-                                                     height))
-    cand = np.array(cands)
-    radii, _ = tree.query(cand)
-    return cand, radii, vor
+    def empty_scaled(ux, uy, d, r2d):
+        """No site strictly inside the circle centred (ux/d, uy/d) with
+        squared radius r2d/d^2 (all integers)."""
+        return all((ux - px * d) ** 2 + (uy - py * d) ** 2 >= r2d
+                   for px, py in pi)
+
+    tri = Delaunay(np.array(pi, dtype=np.float64))
+    circles = [circumcircle(*(pi[k] for k in simplex))
+               for simplex in tri.simplices]
+    if any(c is None or not empty_scaled(*c) for c in circles):
+        circles = [circumcircle(pi[i], pi[j], pi[k])
+                   for i in range(n) for j in range(i + 1, n)
+                   for k in range(j + 1, n)]
+        circles = [c for c in circles if c is not None and empty_scaled(*c)]
+        edges = {(i, j) for i in range(n) for j in range(i + 1, n)}
+    else:
+        edges = set()
+        for simplex in tri.simplices:
+            a, b, c = sorted(int(v) for v in simplex)
+            edges.update({(a, b), (a, c), (b, c)})
+
+    cands: dict[tuple[Fraction, Fraction], Fraction] = {}
+    for ux, uy, d, r2d in circles:
+        if 0 <= ux <= wg * d and 0 <= uy <= hg * d:
+            cands[(Fraction(ux, d), Fraction(uy, d))] = Fraction(r2d, d * d)
+    for cx_, cy_ in ((0, 0), (wg, 0), (0, hg), (wg, hg)):
+        cands[(Fraction(cx_), Fraction(cy_))] = Fraction(
+            min((cx_ - px) ** 2 + (cy_ - py) ** 2 for px, py in pi))
+    # Voronoi edges meet the boundary where the bisector of a
+    # neighbouring pair crosses a side and no site is strictly closer.
+    for i, j in edges:
+        (ax, ay), (bx, by) = pi[i], pi[j]
+        rhs = bx * bx + by * by - ax * ax - ay * ay   # 2(b-a).P = rhs
+        if by != ay:
+            den = 2 * (by - ay)
+            for fx in (0, wg):                        # P = (fx, num/den)
+                num = rhs - 2 * (bx - ax) * fx
+                if den < 0:
+                    num, den_ = -num, -den
+                else:
+                    den_ = den
+                if 0 <= num <= hg * den_:
+                    r2d = (fx * den_ - ax * den_) ** 2 + (num - ay * den_) ** 2
+                    if empty_scaled(fx * den_, num, den_, r2d):
+                        cands[(Fraction(fx), Fraction(num, den_))] = \
+                            Fraction(r2d, den_ * den_)
+        if bx != ax:
+            den = 2 * (bx - ax)
+            for fy in (0, hg):                        # P = (num/den, fy)
+                num = rhs - 2 * (by - ay) * fy
+                if den < 0:
+                    num, den_ = -num, -den
+                else:
+                    den_ = den
+                if 0 <= num <= wg * den_:
+                    r2d = (num - ax * den_) ** 2 + (fy * den_ - ay * den_) ** 2
+                    if empty_scaled(num, fy * den_, den_, r2d):
+                        cands[(Fraction(num, den_), Fraction(fy))] = \
+                            Fraction(r2d, den_ * den_)
+    return [(cx_, cy_, r2) for (cx_, cy_), r2 in cands.items()]
 
 
 def k_largest_empty_circles(points: np.ndarray, width: int, height: int,
                             k: int = 4, sep_frac: float = 0.15
-                            ) -> tuple[np.ndarray, Voronoi]:
-    """Greedy selection of the k largest empty circles whose centres
-    are pairwise separated by at least ``sep_frac`` of the diagonal.
-    Returns an array of rows (xc, yc, R), largest first."""
-    cand, radii, vor = compute_empty_circle_candidates(points, width,
-                                                       height)
-    order = np.argsort(radii)[::-1]
-    diag = float(np.hypot(width, height))
-    min_sep = sep_frac * diag
-    chosen: list[np.ndarray] = []
-    for idx in order:
-        c = cand[idx]
-        if all(np.hypot(*(c - ch[:2])) >= min_sep for ch in chosen):
-            chosen.append(np.array([c[0], c[1], radii[idx]]))
+                            ) -> tuple[np.ndarray, None]:
+    """Greedy selection of the k largest empty circles whose centres are
+    pairwise separated by at least ``sep_frac`` of the diagonal.
+
+    All comparisons are exact (rational arithmetic), ties are broken by
+    the centre coordinates, and the chosen circles are converted to
+    floating point only at the end, with correctly rounded operations.
+    The result is therefore identical on every IEEE-754 platform.
+    Returns rows (xc, yc, R) in pixels, largest first."""
+    cands = _exact_candidates(points, width, height)
+    cands.sort(key=lambda c: (-c[2], c[0], c[1]))
+    wg, hg = width * GRID, height * GRID
+    sep = Fraction(sep_frac).limit_denominator(1000)
+    min_sep2 = sep * sep * (wg * wg + hg * hg)
+    chosen: list[tuple[Fraction, Fraction, Fraction]] = []
+    for c in cands:
+        if all((c[0] - d[0]) ** 2 + (c[1] - d[1]) ** 2 >= min_sep2
+               for d in chosen):
+            chosen.append(c)
             if len(chosen) == k:
                 break
-    # Degenerate geometry fallback: pad with the largest circle
-    while len(chosen) < k:
-        chosen.append(chosen[0].copy())
-    return np.array(chosen), vor
+    while len(chosen) < k:                 # degenerate geometry
+        chosen.append(chosen[0])
+    rows = [(float(cx_ / GRID), float(cy_ / GRID),
+             math.sqrt(float(r2 / (GRID * GRID)))) for cx_, cy_, r2 in chosen]
+    return np.array(rows, dtype=np.float64), None
 
 
 # ======================================================================
@@ -248,7 +326,7 @@ def derive_map_parameters(circles: np.ndarray, ks: KeySchedule, m: int,
     parameters.  Fine-digit folding (mod 1 of scaled values) spreads
     geometric information across the full parameter range and makes
     the mapping highly sensitive to both geometry and key."""
-    diag = float(np.hypot(m, n))
+    diag = math.sqrt(m * m + n * n)                 # correctly rounded
     rho = circles[:, 2] / diag                      # normalised radii
     cx = circles[:, 0] / n
     cy = circles[:, 1] / m
@@ -271,6 +349,41 @@ def derive_map_parameters(circles: np.ndarray, ks: KeySchedule, m: int,
     return LecCslmParams(x0, y0, mu, gamma, beta_x, beta_y, circles)
 
 
+# ----------------------------------------------------------------------
+# Portable sine.  The map needs sin(2 pi u) for u in [0, 1).  The quadrant
+# reduction below is exact, and the polynomial uses only +, - and *, which
+# IEEE-754 rounds identically on every platform.  The Taylor polynomial
+# of sin(pi t / 2) up to t^23 has truncation error below 1e-20 on [0, 1],
+# far below double-precision rounding, so the result agrees with the true
+# sine to a few ulp but, unlike the C-library sine, is bit-identical
+# everywhere.
+# ----------------------------------------------------------------------
+HALF_PI = 1.5707963267948966
+SIN_COEF = tuple(float(Fraction((-1) ** i, math.factorial(2 * i + 1)))
+                 for i in range(12))
+
+
+def psin(u: float) -> float:
+    """sin(2 pi u) for 0 <= u < 1, platform-independent."""
+    v = 4.0 * u
+    q = math.floor(v)
+    t = v - q
+    if q == 1 or q == 3:
+        t = 1.0 - t
+    x = HALF_PI * t
+    x2 = x * x
+    acc = SIN_COEF[11]
+    for c in SIN_COEF[10::-1]:
+        acc = acc * x2 + c
+    val = acc * x
+    return -val if q >= 2 else val
+
+
+def pcos(u: float) -> float:
+    """cos(2 pi u) = sin(2 pi (u + 1/4)), platform-independent."""
+    return psin((u + 0.25) % 1.0)
+
+
 def lec_cslm_step(x: float, y: float, mu: float, gamma: float,
                   beta_x: float, beta_y: float) -> tuple[float, float]:
     """One iteration of the LEC-CSLM (uniformly expanding torus form):
@@ -278,15 +391,13 @@ def lec_cslm_step(x: float, y: float, mu: float, gamma: float,
         x' = ( L x + g x(1-x) + mu sin(2 pi y) + beta_x ) mod 1
         y' = ( L y + g y(1-y) + mu sin(2 pi x) + beta_y ) mod 1
 
-    The dominant linear gain L guarantees expansion in every direction
-    (min singular value >= L - g - 2 pi mu > 1), so no attracting
-    orbit -- hence no periodic window -- can exist anywhere in the
-    working parameter box.
+    with the portable sine psin().  The dominant linear gain L guarantees
+    expansion in every direction (min singular value >= L - g - 2 pi mu
+    > 1), so no attracting orbit, hence no periodic window, can exist
+    anywhere in the working parameter box.
     """
-    nx = (LAMBDA * x + gamma * x * (1.0 - x)
-          + mu * np.sin(2.0 * np.pi * y) + beta_x) % 1.0
-    ny = (LAMBDA * y + gamma * y * (1.0 - y)
-          + mu * np.sin(2.0 * np.pi * x) + beta_y) % 1.0
+    nx = (LAMBDA * x + gamma * x * (1.0 - x) + mu * psin(y) + beta_x) % 1.0
+    ny = (LAMBDA * y + gamma * y * (1.0 - y) + mu * psin(x) + beta_y) % 1.0
     return nx, ny
 
 
@@ -294,17 +405,15 @@ def iterate_lec_cslm(params: LecCslmParams, length: int,
                      burn_in: int = 1000) -> tuple[np.ndarray, np.ndarray]:
     """Generate ``length`` post-burn-in samples of both state variables."""
     x, y, mu, g, bx, by = params.as_tuple()
-    tp = 2.0 * np.pi
-    sin = np.sin
     for _ in range(burn_in):
-        nx = (LAMBDA * x + g * x * (1.0 - x) + mu * sin(tp * y) + bx) % 1.0
-        y = (LAMBDA * y + g * y * (1.0 - y) + mu * sin(tp * x) + by) % 1.0
+        nx = (LAMBDA * x + g * x * (1.0 - x) + mu * psin(y) + bx) % 1.0
+        y = (LAMBDA * y + g * y * (1.0 - y) + mu * psin(x) + by) % 1.0
         x = nx
     xs = np.empty(length)
     ys = np.empty(length)
     for i in range(length):
-        nx = (LAMBDA * x + g * x * (1.0 - x) + mu * sin(tp * y) + bx) % 1.0
-        y = (LAMBDA * y + g * y * (1.0 - y) + mu * sin(tp * x) + by) % 1.0
+        nx = (LAMBDA * x + g * x * (1.0 - x) + mu * psin(y) + bx) % 1.0
+        y = (LAMBDA * y + g * y * (1.0 - y) + mu * psin(x) + by) % 1.0
         x = nx
         xs[i] = x
         ys[i] = y
@@ -358,8 +467,8 @@ def lyapunov_spectrum(mu: float, gamma: float, beta_x: float,
     for _ in range(n_iter):
         j = np.array([
             [LAMBDA + gamma * (1.0 - 2.0 * x),
-             tp * mu * np.cos(tp * y)],
-            [tp * mu * np.cos(tp * x),
+             tp * mu * pcos(y)],
+            [tp * mu * pcos(x),
              LAMBDA + gamma * (1.0 - 2.0 * y)],
         ])
         q, r = np.linalg.qr(j @ q)

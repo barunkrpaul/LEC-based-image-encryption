@@ -1,0 +1,31 @@
+\begin{table*}[!t]
+\caption{NIST SP 800-22 results (NIST STS 2.1.2), 100 sequences $\times$ 1{,}050{,}000 bits, $\alpha=0.01$}
+\label{tab:nist}
+\centering
+\begin{threeparttable}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Test & Sub-tests passed & Lowest passing count & Minimum & Lowest $P$-value$_T$\\
+\midrule
+Frequency (monobit) & 1/1 & 99/100 & 96/100 & 0.0269\\
+Block frequency & 1/1 & 100/100 & 96/100 & 0.0966\\
+Cumulative sums & 2/2 & 99/100 & 96/100 & 0.3838\\
+Runs & 1/1 & 99/100 & 96/100 & 0.6163\\
+Longest run of ones & 1/1 & 100/100 & 96/100 & 0.6993\\
+Binary matrix rank & 1/1 & 100/100 & 96/100 & 0.3838\\
+Discrete Fourier transform & 1/1 & 98/100 & 96/100 & 0.2493\\
+Non-overlapping template & 147/148 & 95/100 & 96/100 & 0.0102\\
+Overlapping template & 1/1 & 99/100 & 96/100 & 0.8832\\
+Maurer's universal & 1/1 & 100/100 & 96/100 & 0.5749\\
+Approximate entropy & 1/1 & 100/100 & 96/100 & 0.6163\\
+Random excursions & 8/8 & 68/70 & 66/70 & 0.0133\\
+Random excursions variant & 18/18 & 68/70 & 66/70 & 0.0012\\
+Serial & 2/2 & 98/100 & 96/100 & 0.2757\\
+Linear complexity & 1/1 & 100/100 & 96/100 & 0.6993\\
+\bottomrule
+\end{tabular}
+\par\vskip3pt
+{\raggedright\fontsize{7.5}{9}\selectfont A sub-test passes when the number of sequences with $p\ge\alpha$ reaches the minimum $\lfloor N(p-3\sqrt{p\alpha/N})\rfloor$ with $p=1-\alpha$, as computed by NIST STS, and $P$-value$_T\ge0.0001$. The lowest passing count and the lowest $P$-value$_T$ are taken over the sub-tests of each test. The random excursion tests use only the 70 sequences with at least 500 cycles, as SP 800-22 prescribes.\par}
+\end{threeparttable}
+\end{table*}

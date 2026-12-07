@@ -3,89 +3,108 @@
 Reference implementation and full experimental pipeline for the paper:
 
 > B. Kr Paul, U. K. Das, and K. Giri, "A Provably Hyperchaotic Image Encryption Scheme with
-> Voronoi Largest-Empty-Circle Parameter Generation and Plaintext-Dependent Key
-> Scheduling," *manuscript under preparation*, 2026.
+> Largest Voronoi Circle Parameter Generation and Plaintext-Dependent Key
+> Scheduling," manuscript submitted for publication, 2026.
 
----
+**Version 3 (September 2026): platform-independent.** The key material, and
+therefore every keystream and ciphertext, is now bit-identical on every
+IEEE-754 platform (x86-64 Linux, Google Colab, Apple Silicon macOS). Version 2
+computed the Voronoi geometry and the sine in ordinary floating point; last-bit
+differences between platforms (for example Intel/Linux and Apple M1) changed the
+key material, so a ciphertext could fail to decrypt on another computer.
+Version 3 fixes both sources:
 
-## What this is
+* **Exact geometry.** The 30 feature points lie on a 1/16-pixel lattice and are
+  drawn from SHA-256 in counter mode. The largest-empty-circle candidates
+  (Voronoi vertices, Voronoi-edge/boundary intersections, corners) are computed
+  and compared in exact rational arithmetic; only the four chosen circles are
+  converted to floating point, with correctly rounded division and square root.
+* **Portable sine.** `sin(2*pi*u)` is evaluated by exact quadrant reduction and a
+  fixed Taylor polynomial (degree 23, Horner form) that uses only `+`, `-`, `*`.
+  Maximum deviation from the true sine: 7.2e-16.
 
-An image cipher whose two historically weakest links are secured by
-construction rather than by measurement:
+The version 2 results are kept in `results/archive_v2/` and `docs/archive_v2/`.
 
-1. **The chaotic source.** The LEC-CSLM is a 2D map on the torus,
+## The scheme in brief
+
+1. **Key schedule.** `H = SHA-256(K || SHA-256(P))` binds every keystream to its
+   own plaintext; the 32-byte image hash travels as a public header.
+2. **Geometry.** Key-derived feature points -> Voronoi diagram -> the four largest
+   empty circles -> map parameters (fine-digit folding).
+3. **LEC-CSLM map** on the torus, with gain L = 21:
 
    ```
-   x[n+1] = (L·x[n] + γ·x[n](1−x[n]) + μ·sin(2π·y[n]) + βx) mod 1
-   y[n+1] = (L·y[n] + γ·y[n](1−y[n]) + μ·sin(2π·x[n]) + βy) mod 1
+   x[n+1] = (L*x[n] + g*x[n]*(1-x[n]) + mu*sin(2*pi*y[n]) + bx) mod 1
+   y[n+1] = (L*y[n] + g*y[n]*(1-y[n]) + mu*sin(2*pi*x[n]) + by) mod 1
    ```
 
-   with L = 21. Because the smallest singular value of the Jacobian obeys
-   σ_min(J) ≥ L − γ − 2πμ ≥ 9.68 at **every** state and parameter, the map is
-   uniformly expanding: attracting orbits cannot exist, and both Lyapunov
-   exponents provably exceed ln(9.68) ≈ 2.27. Periodic windows are excluded by
-   theorem, not by numerical scan.
+   The smallest singular value of the Jacobian is at least
+   L - g - 2*pi*mu >= 21 - 1.9 - 3*pi = 9.675 > 9.67 for every state and parameter,
+   so both Lyapunov exponents exceed ln 9.67 = 2.27 and periodic windows are
+   excluded by theorem.
+4. **Cipher.** One global cross-channel permutation, then two-pass chained diffusion.
 
-2. **The key schedule.** `H = SHA-256(K ‖ SHA-256(P))` binds every keystream to
-   its own plaintext, so the chosen-plaintext keystream-recovery attack that
-   breaks classical permutation–XOR chaotic ciphers is structurally
-   inapplicable. The 32-byte image hash travels as a public header; all security
-   rests on the 256-bit key (Kerckhoffs).
-
-Map parameters are derived from the **four largest empty circles** of a
-key-dependent Voronoi diagram — a classical computational-geometry object used
-here as a key-to-parameter transducer.
-
-## Headline results (USC-SIPI, 512×512×3)
+## Headline results (USC-SIPI, 512x512x3, test key)
 
 | Metric | Lena | Baboon | Peppers |
 |---|---|---|---|
-| Exact recovery | ✅ MSE 0, SSIM 1 | ✅ | ✅ |
-| Cipher entropy | 7.999766 | 7.999799 | 7.999741 |
-| NPCR (%) | 99.6026 | 99.6152 | 99.6118 |
-| UACI (%) | 33.4503 | 33.4388 | 33.4904 |
-| Inter-channel corr. | 0.828 → 0.013 | 0.429 → 0.016 | 0.543 → 0.017 |
-| Throughput (enc) | ~38–42 Mbit/s (Numba, single thread) | | |
+| Exact recovery | yes | yes | yes |
+| Cipher entropy | 7.999774 | 7.999817 | 7.999778 |
+| NPCR (%) | 99.6145 | 99.6128 | 99.6115 |
+| UACI (%) | 33.4597 | 33.5043 | 33.4652 |
+| Inter-channel corr. | 0.828 -> 0.009 | 0.429 -> 0.017 | 0.543 -> 0.018 |
 
-Theoretical ideals are NPCR 99.6094 % and UACI 33.4635 %.
+NIST SP 800-22 (official NIST STS 2.1.2, 100 sequences x 1,050,000 bits, all 15
+tests, default parameters): 187 of 188 sub-tests pass; one of the 148
+non-overlapping templates reached 95/100 (minimum 96). A control run on
+`os.urandom` data gave the same outcome, which matches the expected
+false-alarm rate (about 0.6 chance failures over 188 sub-tests).
 
-Keystreams pass a 50-sequence × 1,050,000-bit, 15-test NIST SP 800-22 protocol
-using both official criteria (pass proportion and p-value uniformity). See
-[`docs/NIST_Report.md`](docs/NIST_Report.md) for the one marginal result and
-its diagnostics — reported honestly rather than omitted.
+Platform checks (`cross_platform_check.py`, logs in `results/logs/`): the key
+material and the Lena ciphertext are bit-identical on the reference x86-64 Linux
+system, on a second x86-64 Linux system with different library versions
+(Python 3.13, NumPy 2.5, Numba 0.68), and on an arm64 Linux system running on
+Apple silicon.
+
+Timing (512x512x3, single thread, median of 20 runs, Numba kernels): 189-205 ms
+per image (30.8-33.3 Mbit/s), measured in an arm64 Linux virtual machine on a
+MacBook Air; see `results/logs/timing_arm64_linux_vm.txt`.
 
 ## Repository layout
 
 ```
 src/
-  lec_cslm_phase02.py       Key schedule, Voronoi/LEC geometry, the LEC-CSLM,
-                            and the chaos-validation battery (bifurcation,
-                            Lyapunov spectrum, 0-1 test, sample entropy)
-  lec_cslm_phase34.py       Full cipher + image-level security suite
-  lec_cslm_final_results.py Numba-optimised path + USC-SIPI final results
-  nist_protocol.py          Multi-sequence NIST SP 800-22 runner
-  legacy/                   v1 prototype (logistic map) kept for the ablation
-                            reported in the paper
-docs/                       Phase reports, cryptanalysis, comparison table
-results/figures/            Figures used in the manuscript
-results/logs/               Raw console output of every run
-results/nist_results.json   Per-sequence NIST p-values (50 sequences)
-data/                       Test images (not tracked; see below)
+  lec_cslm_phase02.py        key schedule, exact geometry, LEC-CSLM map with the
+                             portable sine, chaos-validation battery
+  lec_cslm_phase34.py        full cipher (reference implementation) + metrics
+  lec_cslm_final_results.py  Numba kernels (bit-exact with the reference)
+  legacy/                    v1 prototype and the old Python NIST runner
+reproduce_paper.py           every number in the paper except timings, figures, NIST
+make_journal_figures.py      Figs. 1-4 and the graphical abstract (journal format)
+nist_sts_protocol.py         100-sequence official NIST STS run + Table 1 (LaTeX)
+timing_benchmark_mac.py      timing benchmark (Table 2)
+cross_platform_check.py      checks that a computer reproduces the key material
+                             and ciphertexts bit for bit
+notebooks/                   Google Colab notebooks (figures, NIST test)
+results/
+  paper_values.json          all numbers from reproduce_paper.py
+  figures/                   figures used in the manuscript (PDF + PNG)
+  nist_sts/                  official NIST report and per-sequence p-values
+  nist_sts_control/          NIST control run on os.urandom data
+  logs/                      console output of every run
+  archive_v2/                results of version 2 (superseded)
+data/                        test images (not tracked; see below)
 ```
 
 ## Installation
 
 ```bash
-git clone https://github.com/<your-username>/lec-cslm-image-encryption.git
-cd lec-cslm-image-encryption
+git clone https://github.com/barunkrpaul/LEC-based-image-encryption.git
+cd LEC-based-image-encryption
 pip install -r requirements.txt
 ```
 
-Python 3.12. `numba` is optional and needed only for the optimised timing runs.
-
 ### Test images
-
-The USC-SIPI images are not redistributed here. Fetch them into `data/`:
 
 ```bash
 mkdir -p data
@@ -95,89 +114,50 @@ curl -L -o data/baboon.tif  $BASE/mandril_color.tif
 curl -L -o data/peppers.tif $BASE/peppers_color.tif
 ```
 
-Or download them from the official source at https://sipi.usc.edu/database/ and
-rename to `lena.tif`, `baboon.tif`, `peppers.tif`.
-
 ## Reproducing the paper
 
 ```bash
-cd src
-
-# Chaos validation: bifurcation, Lyapunov spectrum, 0-1 test, NIST subset  (~10 min)
-python3 lec_cslm_phase02.py
-
-# Full cipher + security suite on built-in images                          (~15 min)
-python3 lec_cslm_phase34.py
-
-# Final USC-SIPI results with the optimised kernels                        (~1 min)
-python3 lec_cslm_final_results.py
+python reproduce_paper.py          # Sections 2-4, about 3 minutes
+python make_journal_figures.py     # Figs. 1-4 + graphical abstract, about 1 minute
+python cross_platform_check.py     # should end with "ALL SAME"
+python timing_benchmark_mac.py     # timings (run on the machine you report)
 ```
 
-Figures are written to `results/figures/`. Every number in the manuscript comes
-from these three scripts; the archived console output is in `results/logs/`.
-
-### NIST SP 800-22
-
-The runner needs an external reference implementation (not vendored, to respect
-its own licence):
+The NIST test needs the official NIST STS 2.1.2 (C code). Build `assess` from
+https://csrc.nist.gov/projects/random-bit-generation/documentation-and-software
+and run
 
 ```bash
-mkdir -p external && cd external
-git clone https://github.com/dj-on-github/sp800_22_tests.git
-cd ../src
-
-python3 nist_protocol.py 0 10      # sequences 0–9, resumable
-python3 nist_protocol.py summary   # proportion + uniformity criteria
+python nist_sts_protocol.py --sts /path/to/sts-2.1.2 --n 100
+python nist_sts_protocol.py --sts /path/to/sts-2.1.2 --n 100 --control
 ```
-
-Results accumulate in `results/nist_results.json`, so the run can be stopped and
-resumed. Roughly 50 s per sequence. For the camera-ready table, run 100
-sequences.
-
-> **Note.** The `nistrng` PyPI package was evaluated and rejected: it fails
-> *truly random* input with p = 0.0000 on three tests. Use the reference
-> implementation above.
 
 ## Using the cipher
 
 ```python
 import sys; sys.path.insert(0, "src")
 import cv2
-from lec_cslm_phase34 import encrypt, decrypt
+from lec_cslm_final_results import fast_encrypt, fast_decrypt
 
 img = cv2.cvtColor(cv2.imread("data/lena.tif"), cv2.COLOR_BGR2RGB)
 key = "3f7a1c9e5b2d8f04a6c3e1795d0b8e2fc4a7d19b6e3f8c25a09d7b4e1f6c3a58"
-
-cipher, header = encrypt(img, key)      # header = SHA-256(plain image)
-recovered = decrypt(cipher, key, header)
-assert (recovered == img).all()
+cipher, header = fast_encrypt(img, key)     # header = SHA-256(plain image)
+assert (fast_decrypt(cipher, key, header) == img).all()
 ```
 
-The header is public and must accompany the ciphertext; it reveals nothing
-recoverable about the plaintext (preimage resistance) but is required for
-decryption.
+## Known limitations
 
-## Known limitations (stated deliberately)
-
-- **Deterministic encryption.** The same (key, image) always yields the same
-  ciphertext, so an adversary can detect *plaintext equality* across
-  transmissions. Remedy, at no structural cost: hash a 64-bit per-encryption
-  nonce into `H` and carry it in the header. Experiments here use the
-  deterministic form for reproducibility.
-- **Floating-point contract.** Decryption requires bit-exact keystream
-  regeneration. All arithmetic is IEEE-754 binary64, round-to-nearest; the only
-  transcendental is `sin`, whose cross-libm rounding is not guaranteed.
-  Heterogeneous deployment needs either a bundled correctly-rounded sine or the
-  fixed-point (Q1.62) port. The reference and Numba paths are asserted
-  bit-exact at runtime on x86-64/glibc.
-- **Research code.** This is a research prototype for reproducing the paper, not
-  a hardened production cipher. It has not been independently audited.
-
-## Citing
-
-See [`CITATION.cff`](CITATION.cff). Please cite the paper once published.
+- **Deterministic encryption and public header.** The same (key, image) always
+  yields the same ciphertext, and the header is the unkeyed digest SHA-256(P),
+  so plaintext equality can be detected and a guessed plaintext can be
+  confirmed without the key. Remedy: carry a 64-bit per-encryption nonce in the
+  header and replace the public digest by a keyed digest of the nonce and the
+  image (for example HMAC-SHA-256 under the key).
+- **Floating point.** Version 3 needs only IEEE-754 binary64 arithmetic without
+  fused multiply-add contraction, which holds for CPython and for Numba in its
+  default mode.
+- **Research code.** Not independently audited.
 
 ## Licence
 
-MIT — see [`LICENSE`](LICENSE). The USC-SIPI images and the external SP 800-22
-suite carry their own terms.
+MIT. The USC-SIPI images and the NIST STS carry their own terms.

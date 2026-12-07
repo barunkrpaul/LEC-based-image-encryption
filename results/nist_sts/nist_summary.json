@@ -1,0 +1,165 @@
+{
+ "environment": {
+  "platform": "Linux-6.18.44-fc-v37-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "python": "3.11.15",
+  "numpy": "2.4.4",
+  "scipy": "1.17.1",
+  "numba": "0.67.0"
+ },
+ "sequences": 100,
+ "bits": 1050000,
+ "random_excursion_sequences": 70,
+ "tests": [
+  {
+   "test": "Frequency (monobit)",
+   "sub_tests": 1,
+   "worst_passed": 99,
+   "worst_total": 100,
+   "min_pass": 96,
+   "min_P_T": 0.026948,
+   "sub_tests_passing": 1,
+   "verdict": "pass"
+  },
+  {
+   "test": "Block frequency",
+   "sub_tests": 1,
+   "worst_passed": 100,
+   "worst_total": 100,
+   "min_pass": 96,
+   "min_P_T": 0.096578,
+   "sub_tests_passing": 1,
+   "verdict": "pass"
+  },
+  {
+   "test": "Cumulative sums",
+   "sub_tests": 2,
+   "worst_passed": 99,
+   "worst_total": 100,
+   "min_pass": 96,
+   "min_P_T": 0.383827,
+   "sub_tests_passing": 2,
+   "verdict": "pass"
+  },
+  {
+   "test": "Runs",
+   "sub_tests": 1,
+   "worst_passed": 99,
+   "worst_total": 100,
+   "min_pass": 96,
+   "min_P_T": 0.616305,
+   "sub_tests_passing": 1,
+   "verdict": "pass"
+  },
+  {
+   "test": "Longest run of ones",
+   "sub_tests": 1,
+   "worst_passed": 100,
+   "worst_total": 100,
+   "min_pass": 96,
+   "min_P_T": 0.699313,
+   "sub_tests_passing": 1,
+   "verdict": "pass"
+  },
+  {
+   "test": "Binary matrix rank",
+   "sub_tests": 1,
+   "worst_passed": 100,
+   "worst_total": 100,
+   "min_pass": 96,
+   "min_P_T": 0.383827,
+   "sub_tests_passing": 1,
+   "verdict": "pass"
+  },
+  {
+   "test": "Discrete Fourier transform",
+   "sub_tests": 1,
+   "worst_passed": 98,
+   "worst_total": 100,
+   "min_pass": 96,
+   "min_P_T": 0.249284,
+   "sub_tests_passing": 1,
+   "verdict": "pass"
+  },
+  {
+   "test": "Non-overlapping template",
+   "sub_tests": 148,
+   "worst_passed": 95,
+   "worst_total": 100,
+   "min_pass": 96,
+   "min_P_T": 0.010237,
+   "sub_tests_passing": 147,
+   "verdict": "fail"
+  },
+  {
+   "test": "Overlapping template",
+   "sub_tests": 1,
+   "worst_passed": 99,
+   "worst_total": 100,
+   "min_pass": 96,
+   "min_P_T": 0.883171,
+   "sub_tests_passing": 1,
+   "verdict": "pass"
+  },
+  {
+   "test": "Maurer's universal",
+   "sub_tests": 1,
+   "worst_passed": 100,
+   "worst_total": 100,
+   "min_pass": 96,
+   "min_P_T": 0.574903,
+   "sub_tests_passing": 1,
+   "verdict": "pass"
+  },
+  {
+   "test": "Approximate entropy",
+   "sub_tests": 1,
+   "worst_passed": 100,
+   "worst_total": 100,
+   "min_pass": 96,
+   "min_P_T": 0.616305,
+   "sub_tests_passing": 1,
+   "verdict": "pass"
+  },
+  {
+   "test": "Random excursions",
+   "sub_tests": 8,
+   "worst_passed": 68,
+   "worst_total": 70,
+   "min_pass": 66,
+   "min_P_T": 0.0133,
+   "sub_tests_passing": 8,
+   "verdict": "pass"
+  },
+  {
+   "test": "Random excursions variant",
+   "sub_tests": 18,
+   "worst_passed": 68,
+   "worst_total": 70,
+   "min_pass": 66,
+   "min_P_T": 0.001188,
+   "sub_tests_passing": 18,
+   "verdict": "pass"
+  },
+  {
+   "test": "Serial",
+   "sub_tests": 2,
+   "worst_passed": 98,
+   "worst_total": 100,
+   "min_pass": 96,
+   "min_P_T": 0.275709,
+   "sub_tests_passing": 2,
+   "verdict": "pass"
+  },
+  {
+   "test": "Linear complexity",
+   "sub_tests": 1,
+   "worst_passed": 100,
+   "worst_total": 100,
+   "min_pass": 96,
+   "min_P_T": 0.699313,
+   "sub_tests_passing": 1,
+   "verdict": "pass"
+  }
+ ]
+}

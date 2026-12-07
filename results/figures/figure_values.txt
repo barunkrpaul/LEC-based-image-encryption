@@ -1,0 +1,37 @@
+LEC-CSLM journal figures
+========================================================================
+Map set-up (test key, 512 x 512 cameraman image as plaintext)
+  C1: centre (0.0, 215.4)  R = 164.4
+  C2: centre (320.8, 512.0)  R = 132.0
+  C3: centre (261.8, 239.7)  R = 117.3
+  C4: centre (512.0, 512.0)  R = 110.7
+  parameters: x0=0.773360 y0=0.126753 mu=1.011503 gamma=1.850517 beta_x=0.743012 beta_y=0.371211
+
+Figure 1
+  saved fig1_geometry: 84 x 95 mm, TIFF 1200 dpi
+
+Figure 2 (Lyapunov sweep, about 30 s)
+  min LE2 in working range                         3.012345   paper 3.012      MATCH
+  max LE1 in working range                         3.069466   paper 3.069      MATCH
+  analytic bound ln(21 - 1.9 - 3 pi)               2.269568   paper 2.27       MATCH
+  saved fig2_bifurcation_lyapunov: 174 x 108 mm, TIFF 1200 dpi
+
+Figure 3
+  keystream byte entropy                           7.999778   paper 7.999778   MATCH
+  keystream chi-square                           308.028928   paper 308.0      MATCH
+  saved fig3_dynamics: 174 x 108 mm, TIFF 1200 dpi
+
+Figure 4 (lena)
+  fast (numba) cipher is bit-exact with the reference cipher
+  cipher entropy                                   7.999774   paper 7.999774   MATCH
+  NPCR (%)                                        99.614461   paper 99.6145    MATCH
+  UACI (%)                                        33.459665   paper 33.4597    MATCH
+  exact recovery: True
+  wrong-key output entropy: 7.9997 (paper: at least 7.9997)
+  saved fig4_lena: 174 x 88 mm, TIFF 600 dpi
+
+Graphical abstract (peppers)
+  entropy 7.999778, NPCR 99.6115 %, UACI 33.4652 %, exact recovery True
+  saved graphical_abstract: 174 x 87 mm (1:2), PNG 2400x1200 and 400x200
+
+Done in 41 s. Files are in /home/claude/lecrepo/paper_figures

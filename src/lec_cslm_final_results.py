@@ -28,7 +28,7 @@ from lec_cslm_phase34 import (chi_square, adjacent_correlation,
                               local_shannon_entropy, npcr_uaci,
                               recovery_metrics, shannon_entropy,
                               figure_image, derive_cipher_material)
-from lec_cslm_phase02 import LAMBDA
+from lec_cslm_phase02 import LAMBDA, HALF_PI, SIN_COEF
 
 # --- repository-relative paths (works from any clone location) ---
 import os as _os
@@ -45,17 +45,56 @@ _os.makedirs(DATA_DIR, exist_ok=True)
 # ----------------------------------------------------------------------
 
 
+_C0 = SIN_COEF[0]
+_C1 = SIN_COEF[1]
+_C2 = SIN_COEF[2]
+_C3 = SIN_COEF[3]
+_C4 = SIN_COEF[4]
+_C5 = SIN_COEF[5]
+_C6 = SIN_COEF[6]
+_C7 = SIN_COEF[7]
+_C8 = SIN_COEF[8]
+_C9 = SIN_COEF[9]
+_C10 = SIN_COEF[10]
+_C11 = SIN_COEF[11]
+
+
+@njit(cache=True)
+def _psin(u):
+    """Portable sin(2 pi u), identical to lec_cslm_phase02.psin."""
+    v = 4.0 * u
+    q = np.floor(v)
+    t = v - q
+    if q == 1.0 or q == 3.0:
+        t = 1.0 - t
+    x = HALF_PI * t
+    x2 = x * x
+    acc = _C11
+    acc = acc * x2 + _C10
+    acc = acc * x2 + _C9
+    acc = acc * x2 + _C8
+    acc = acc * x2 + _C7
+    acc = acc * x2 + _C6
+    acc = acc * x2 + _C5
+    acc = acc * x2 + _C4
+    acc = acc * x2 + _C3
+    acc = acc * x2 + _C2
+    acc = acc * x2 + _C1
+    acc = acc * x2 + _C0
+    val = acc * x
+    return -val if q >= 2.0 else val
+
+
 @njit(cache=True)
 def _iterate_kernel(x0, y0, mu, g, bx, by, length, burn_in, out):
     x, y = x0, y0
-    tp = 2.0 * np.pi
     for _ in range(burn_in):
-        nx = (LAMBDA * x + g * x * (1.0 - x) + mu * np.sin(tp * y) + bx) % 1.0
-        y = (LAMBDA * y + g * y * (1.0 - y) + mu * np.sin(tp * x) + by) % 1.0
+        nx = (LAMBDA * x + g * x * (1.0 - x) + mu * _psin(y) + bx) % 1.0
+        y = (LAMBDA * y + g * y * (1.0 - y) + mu * _psin(x) + by) % 1.0
         x = nx
     for i in range(length):
-        nx = (LAMBDA * x + g * x * (1.0 - x) + mu * np.sin(tp * y) + bx) % 1.0
-        y = (LAMBDA * y + g * y * (1.0 - y) + mu * np.sin(tp * x) + by) % 1.0
+        nx = (LAMBDA * x + g * x * (1.0 - x) + mu * _psin(y) + bx) % 1.0
+        y = (LAMBDA * y + g * y * (1.0 - y) + mu * _psin(x) + by) % 1.0
         x = nx
         out[2 * i] = x
         out[2 * i + 1] = y

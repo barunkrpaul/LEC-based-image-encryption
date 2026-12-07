@@ -1,0 +1,23 @@
+wrote 100 sequences x 1,050,000 bits to /home/claude/lecrepo/nist_sts_results_v3/lec_keystreams.bin (15 s)
+NIST STS finished in 10.0 min
+Environment: {'platform': 'Linux-6.18.44-fc-v37-x86_64-with-glibc2.39', 'machine': 'x86_64', 'python': '3.11.15', 'numpy': '2.4.4', 'scipy': '1.17.1', 'numba': '0.67.0'}
+
+Test                          sub     worst      min  min P_T  result
+Frequency (monobit)             1    99/100   96/100   0.0269  pass (1/1)
+Block frequency                 1   100/100   96/100   0.0966  pass (1/1)
+Cumulative sums                 2    99/100   96/100   0.3838  pass (2/2)
+Runs                            1    99/100   96/100   0.6163  pass (1/1)
+Longest run of ones             1   100/100   96/100   0.6993  pass (1/1)
+Binary matrix rank              1   100/100   96/100   0.3838  pass (1/1)
+Discrete Fourier transform      1    98/100   96/100   0.2493  pass (1/1)
+Non-overlapping template      148    95/100   96/100   0.0102  fail (147/148)
+Overlapping template            1    99/100   96/100   0.8832  pass (1/1)
+Maurer's universal              1   100/100   96/100   0.5749  pass (1/1)
+Approximate entropy             1   100/100   96/100   0.6163  pass (1/1)
+Random excursions               8    68/70    66/70    0.0133  pass (8/8)
+Random excursions variant      18    68/70    66/70    0.0012  pass (18/18)
+Serial                          2    98/100   96/100   0.2757  pass (2/2)
+Linear complexity               1   100/100   96/100   0.6993  pass (1/1)
+
+Random excursion tests used 70 of 100 sequences (J >= 500 cycles).
+LaTeX table written to /home/claude/lecrepo/nist_sts_results_v3/table1_nist.tex

@@ -1,0 +1,42 @@
+Machine
+  chip               aarch64
+  cores              
+  performance cores  
+  efficiency cores   
+  memory (GB)        
+  macOS              
+  architecture       aarch64
+  Python             3.10.12
+  NumPy              2.2.6
+  Numba              0.68.1
+  OpenCV             5.1.0
+
+Lena: ciphertext identical to the paper: YES
+  encryption  median 189.0 ms (min 186.9, max 203.3) -> 33.3 Mbit/s
+  decryption  median 189.4 ms
+
+Baboon: ciphertext identical to the paper: YES
+  encryption  median 199.6 ms (min 192.1, max 209.3) -> 31.5 Mbit/s
+  decryption  median 204.3 ms
+
+Peppers: ciphertext identical to the paper: YES
+  encryption  median 204.6 ms (min 194.6, max 207.1) -> 30.8 Mbit/s
+  decryption  median 195.3 ms
+
+========================================================================
+PASTE INTO THE PAPER
+========================================================================
+Table 2 rows:
+Enc.\ time (ms) & 189.0 & 199.6 & 204.6\\
+Dec.\ time (ms) & 189.4 & 204.3 & 195.3\\
+Throughput (Mbit/s) & 33.3 & 31.5 & 30.8\\
+
+Abstract and Section 6: 189--205 ms (30.8--33.3 Mbit/s)
+
+Hardware sentence: aarch64,  cores ( performance +  efficiency),  GB memory, macOS , Python 3.10.12, NumPy 2.2.6, Numba 0.68.1; median of 20 single-thread runs.
+
+All ciphertexts are bit-identical to the paper's, so the security metrics in the paper also hold on this computer.
+
+real	0m26.994s
+user	0m26.019s
+sys	0m0.402s
